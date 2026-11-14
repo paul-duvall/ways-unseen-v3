@@ -50,7 +50,10 @@ useSeoMeta({
                 </li>
             </ol>
         </section>
-        <section>If you have any questions, feel free to <NuxtLink to="/Contact">get in touch</NuxtLink>!</section>
+        <section>
+            <p>If you have any questions, feel free to <NuxtLink to="/Contact">get in touch</NuxtLink>!</p>
+            <p><NuxtLink to="/commissions-terms">Click here</NuxtLink> to read full Terms &amp; Conditions.</p>
+        </section>
     </div>
 </template>
 
