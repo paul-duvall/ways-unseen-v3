@@ -11,6 +11,7 @@ interface Creation {
 	title: string
 	blurb: string
 	category: string
+	page?: string
 }
 
 const creations = creationsData as Creation[]
@@ -95,7 +96,7 @@ const filteredCreations = computed(() => {
 					<NuxtLink
 						v-for="creation in filteredCreations"
 						:key="creation.id"
-						:to="`/creations/${creation.id}`"
+						:to="creation.page ?? `/creations/${creation.id}`"
 						class="creation-card"
 					>
 						<img

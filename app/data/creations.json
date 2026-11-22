@@ -142,5 +142,12 @@
     "drivethru_link": null,
     "category": "resources",
     "has_physical": true
+  },
+  {
+    "id": "prints",
+    "title": "Prints",
+    "blurb": "Various prints of hand-drawn maps and illustrations",
+    "category": "resources",
+    "page": "/prints"
   }
 ]

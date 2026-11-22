@@ -1,5 +1,16 @@
 <script setup lang="ts">
 import InfoPopover from "~/components/app/InfoPopover.vue"
+import { onMounted, onUnmounted, ref } from "vue"
+import printsData from "~/data/prints.json"
+
+interface Print {
+	id: string
+	title: string
+	blurb: string
+	size: "A4" | "A5"
+}
+
+const prints = printsData as Print[]
 
 useSeoMeta({
 	title: "UK Orders",
@@ -12,13 +23,50 @@ const creationId = computed(() => {
 	return typeof value === "string" ? value : ""
 })
 const backToCreationHref = computed(() => creationId.value ? `/creations/${creationId.value}` : "/creations")
+const printId = computed(() => {
+	const value = route.query.printId
+	return typeof value === "string" ? value : ""
+})
 
 const formStatus = ref("")
 const isSubmitting = ref(false)
+const includePrints = ref(false)
+const selectedPrintIds = ref<string[]>([])
+const isPrintDropdownOpen = ref(false)
+const printSelectionRef = ref<HTMLElement | null>(null)
+const selectedPrintTitles = computed(() => prints
+	.filter(print => selectedPrintIds.value.includes(print.id))
+	.map(print => print.title))
+
+function handleOutsidePrintDropdownClick(event: MouseEvent) {
+	if (event.target instanceof Node && !printSelectionRef.value?.contains(event.target)) {
+		isPrintDropdownOpen.value = false
+	}
+}
+
+onMounted(() => document.addEventListener("click", handleOutsidePrintDropdownClick))
+onUnmounted(() => document.removeEventListener("click", handleOutsidePrintDropdownClick))
+
+watch(printId, (id) => {
+	if (prints.some(print => print.id === id)) {
+		includePrints.value = true
+		selectedPrintIds.value = [id]
+	}
+}, { immediate: true })
+
+watch(includePrints, (isIncluded) => {
+	if (!isIncluded) {
+		selectedPrintIds.value = []
+		isPrintDropdownOpen.value = false
+	}
+})
 
 const handleSubmit = async (event: Event) => {
 	const form = event.target as HTMLFormElement
 	const formData = new FormData(form)
+	if (includePrints.value && selectedPrintTitles.value.length > 0) {
+		formData.set("selected-prints", selectedPrintTitles.value.join(", "))
+	}
 
 	isSubmitting.value = true
 	formStatus.value = ""
@@ -33,6 +81,9 @@ const handleSubmit = async (event: Event) => {
 		if (response.ok) {
 			formStatus.value = "success"
 			form.reset()
+			includePrints.value = false
+			selectedPrintIds.value = []
+			isPrintDropdownOpen.value = false
 		}
 		else {
 			formStatus.value = "error"
@@ -71,8 +122,7 @@ const handleSubmit = async (event: Event) => {
 					via email.
 				</p>
 				<p>
-					Thanks for your interest and, if you have any questions, you can fill them in in
-					the relevant field!
+					Thanks for your interest and, if you have any questions, you can note them in the comments / questions section below!
 				</p>
 				<form
 					name="uk-orders"
@@ -178,6 +228,55 @@ const handleSubmit = async (event: Event) => {
 								>
 								Ruined Words - Issue 1 - £6
 							</label>
+							<label>
+								<input
+									v-model="includePrints"
+									type="checkbox"
+									name="prints"
+									value="yes"
+								>
+								Prints - £7 for A5 / £10 for A4
+							</label>
+							<div
+								v-if="includePrints"
+								ref="printSelectionRef"
+								class="print-selection"
+							>
+								<button
+									type="button"
+									class="print-dropdown-toggle"
+									:aria-expanded="isPrintDropdownOpen"
+									aria-controls="print-options"
+									@click="isPrintDropdownOpen = !isPrintDropdownOpen"
+								>
+									<span class="print-dropdown-label">
+										{{ selectedPrintTitles.length ? selectedPrintTitles.join(", ") : "Select prints" }}
+									</span>
+									<span
+										class="print-dropdown-arrow"
+										aria-hidden="true"
+									>{{ isPrintDropdownOpen ? "▲" : "▼" }}</span>
+								</button>
+								<div
+									v-if="isPrintDropdownOpen"
+									id="print-options"
+									class="print-dropdown-options"
+								>
+									<label
+										v-for="print in prints"
+										:key="print.id"
+										class="print-option"
+									>
+										<input
+											v-model="selectedPrintIds"
+											type="checkbox"
+											name="selected-prints"
+											:value="print.id"
+										>
+										{{ print.title }}
+									</label>
+								</div>
+							</div>
 						</div>
 					</fieldset>
 					<div class="uk-orders-field">
@@ -193,7 +292,7 @@ const handleSubmit = async (event: Event) => {
 							type="submit"
 							:disabled="isSubmitting"
 						>
-							<span v-if="!isSubmitting">Submit</span>
+							<span v-if="!isSubmitting">Submit request</span>
 							<span
 								v-else
 								class="loading-content"
@@ -298,6 +397,74 @@ color: var(--primary-color-lightest);
 padding: 0.5rem;
 margin-bottom: 1rem;
 margin-top: 0;
+}
+
+.print-selection {
+position: relative;
+align-self: flex-start;
+margin: 0.5rem 0 0 1.5rem;
+width: 100%;
+max-width: 48rem;
+min-width: 0;
+box-sizing: border-box;
+}
+
+.print-dropdown-toggle {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+align-items: center;
+width: 100%;
+min-width: 0;
+max-width: 100%;
+box-sizing: border-box;
+text-align: left;
+overflow: hidden;
+background-color: var(--primary-color-darker);
+}
+
+.print-dropdown-options {
+position: absolute;
+z-index: 2;
+top: calc(100% + 0.25rem);
+left: 0;
+right: 0;
+max-height: 14rem;
+overflow-y: auto;
+padding: 0.5rem;
+background-color: var(--primary-color-darker);
+border: 1px solid var(--primary-color-lighter);
+border-radius: 0.2rem;
+box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 30%);
+}
+
+.print-dropdown-arrow {
+	padding-left: 0.75rem;
+	font-size: 0.7rem;
+}
+
+.print-dropdown-label {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.uk-orders .print-dropdown-toggle {
+	background-color: var(--primary-color-darker);
+}
+
+.print-dropdown-options .print-option {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.4rem;
+cursor: pointer;
+}
+
+.print-option input[type="checkbox"] {
+accent-color: var(--secondary-color);
+width: 1rem;
+height: 1rem;
+flex-shrink: 0;
 }
 
 .uk-orders-fieldset {
