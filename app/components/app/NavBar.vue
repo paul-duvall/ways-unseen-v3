@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 const showMenu = ref(false)
+const showCreationsDropdown = ref(false)
 
 const toggleShowMenu = (() => {
     showMenu.value = !showMenu.value
@@ -9,6 +10,19 @@ const toggleShowMenu = (() => {
 
 const hideBurgerMenu = (() => {
     showMenu.value = false
+})
+
+const closeCreationsDropdown = (() => {
+    showCreationsDropdown.value = false
+})
+
+const handleCreationsFocusout = ((event) => {
+    const container = event.currentTarget
+    const nextTarget = event.relatedTarget
+
+    if (!nextTarget || !container.contains(nextTarget)) {
+        closeCreationsDropdown()
+    }
 })
 </script>
 
@@ -45,7 +59,23 @@ const hideBurgerMenu = (() => {
                         to="/creations"
                         @click="hideBurgerMenu"
                         >
-                        Creations
+                        All creations
+                        </NuxtLink>
+                    </li>
+                    <li class="burger-menu-item burger-menu-subitem">
+                        <NuxtLink
+                        to="/prints"
+                        @click="hideBurgerMenu"
+                        >
+                        Prints
+                        </NuxtLink>
+                    </li>
+                    <li class="burger-menu-item burger-menu-subitem">
+                        <NuxtLink
+                        to="/creations?filter=games"
+                        @click="hideBurgerMenu"
+                        >
+                        Solo games
                         </NuxtLink>
                     </li>
                     <li class="burger-menu-item">
@@ -103,13 +133,52 @@ const hideBurgerMenu = (() => {
                             About
                         </NuxtLink>
                     </li>
-                    <li class="nav-item">
+                    <li
+                        class="nav-item nav-item-dropdown"
+                        :class="{ 'is-open': showCreationsDropdown }"
+                        @mouseenter="showCreationsDropdown = true"
+                        @mouseleave="closeCreationsDropdown"
+                        @focusin="showCreationsDropdown = true"
+                        @focusout="handleCreationsFocusout"
+                    >
                         <NuxtLink
-                        to="/creations"
-                        class="nav-link"
+                            to="/creations"
+                            class="nav-link creations-nav-link"
+                            :class="{ 'menu-current': $route.path === '/prints' }"
+                            aria-haspopup="true"
                         >
                             Creations
+                            <span class="dropdown-indicator" aria-hidden="true" />
                         </NuxtLink>
+                        <ul class="nav-dropdown">
+                            <li>
+                                <NuxtLink
+                                    to="/creations"
+                                    class="nav-dropdown-link"
+                                    @click="closeCreationsDropdown"
+                                >
+                                    All creations
+                                </NuxtLink>
+                            </li>
+                            <li>
+                                <NuxtLink
+                                    to="/prints"
+                                    class="nav-dropdown-link"
+                                    @click="closeCreationsDropdown"
+                                >
+                                    Prints
+                                </NuxtLink>
+                            </li>
+                            <li>
+                                <NuxtLink
+                                    to="/creations?filter=games"
+                                    class="nav-dropdown-link"
+                                    @click="closeCreationsDropdown"
+                                >
+                                    Solo games
+                                </NuxtLink>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <NuxtLink
@@ -141,7 +210,7 @@ const hideBurgerMenu = (() => {
 .navbar-container {
     background-color: var(--primary-color);
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow: visible;
     position: relative;
     z-index: 10000;
     li {
@@ -178,6 +247,63 @@ const hideBurgerMenu = (() => {
     @media (min-width: 1024px) {
         visibility: visible;
     }
+}
+.nav-item-dropdown {
+    position: relative;
+    padding: 0.75rem 0;
+}
+.creations-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.dropdown-indicator {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.12rem) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+.nav-item-dropdown:hover .dropdown-indicator,
+.nav-item-dropdown:focus-within .dropdown-indicator {
+    transform: translateY(0.1rem) rotate(225deg);
+}
+.nav-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% - 0.15rem);
+    left: -0.75rem;
+    min-width: 11rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+    background: var(--primary-color);
+    border: 1px solid color-mix(in srgb, var(--primary-color-lightest) 18%, transparent);
+    border-radius: 0.25rem;
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 20%);
+}
+.nav-item-dropdown.is-open .nav-dropdown {
+    display: block;
+}
+.nav-dropdown li {
+    margin: 0;
+    padding: 0 !important;
+}
+.nav-dropdown-link {
+    display: block;
+    padding: 0.2rem 0.85rem;
+    line-height: 1.2;
+    color: var(--primary-color-lightest);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.nav-dropdown-link:hover,
+.nav-dropdown-link:focus {
+    color: var(--secondary-color);
+}
+.creations-nav-link.menu-current {
+    color: var(--secondary-color);
 }
 .socials-container {
     margin-left: 1rem;
@@ -258,9 +384,12 @@ const hideBurgerMenu = (() => {
     a:hover {
         color: var(--secondary-color);
     }
-    a.router-link-active, a.router-link-exact-active {
-        color: var(--secondary-color);
-    }
+}
+.burger-menu-subitem {
+    padding-left: 1rem;
+}
+.burger-menu-subitem a {
+    font-size: 1.1rem !important;
 }
 
 li {

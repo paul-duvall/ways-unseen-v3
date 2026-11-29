@@ -18,8 +18,14 @@ const creations = creationsData as Creation[]
 
 type CreationFilter = "all" | "games" | "maps" | "resources"
 
+const route = useRoute()
+
 // A single selected category keeps the filter mutually exclusive.
-const selectedFilter = ref<CreationFilter>("all")
+const selectedFilter = ref<CreationFilter>(route.query.filter === "games" ? "games" : "all")
+
+watch(() => route.query.filter, (filter) => {
+	selectedFilter.value = filter === "games" ? "games" : "all"
+})
 
 // Computed filtered creations based on checkbox states
 const filteredCreations = computed(() => {
