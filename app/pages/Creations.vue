@@ -39,53 +39,62 @@ const filteredCreations = computed(() => {
 	<div class="container">
 		<section>
 			<h1>Creations</h1>
-			<p class="intro">
+			<div class="filter-section">
+				<label class="filter-option">
+					<input
+						v-model="selectedFilter"
+						value="all"
+						name="creation-filter"
+						type="radio"
+					>
+					<span>All</span>
+				</label>
+				<label class="filter-option">
+					<input
+						v-model="selectedFilter"
+						value="maps"
+						name="creation-filter"
+						type="radio"
+					>
+					<span>Featuring maps</span>
+				</label>
+				<label class="filter-option">
+					<input
+						v-model="selectedFilter"
+						value="games"
+						name="creation-filter"
+						type="radio"
+					>
+					<span>Solo games</span>
+				</label>
+				<label class="filter-option">
+					<input
+						v-model="selectedFilter"
+						value="resources"
+						name="creation-filter"
+						type="radio"
+					>
+					<span>Other products</span>
+				</label>
+			</div>
+
+			<p v-if="selectedFilter === 'all'" class="intro">
 				I have created a range of tabletop resources and solo games, available digitally, many featuring my maps and illustrations. Explore below and click through to itch.io or drivethrurpg if you'd like to find out more about any of them or to purchase a copy!
 			</p>
-			<p class="intro">
-				Some of these items are available for physical purchase within the UK - noted on each product page (<NuxtLink to="/uk-orders">click here</NuxtLink> for the UK sales contact form).
+			<p v-else-if="selectedFilter === 'maps'" class="intro">
+				The following products heavily feature my maps. They range from the D12 zines - where the maps are complemented by Lexikonical's whimsical narrative flavour text and random tables - to the map packs, which put the maps front and centre.
+			</p>
+			<p v-else-if="selectedFilter === 'games'" class="intro">
+				I'm also a lover of solo gaming and regularly play them on my YouTube channel, The Lone Adventurer! I've also created some games of my own: Village Emporium, a cosy roll-and-write, and New York Zombies, a fast-paced push-your-luck zombie RPG.
+			</p>
+			<p v-else class="intro">
+				Other items I've worked on include The Notice Board Kit, which provides components that can be used to create an adventure notice board, and Ruined Words, a fantasy/folk fiction zine that features a map I drew.
+			</p>
+			<p class="intro delivery-note">
+				Some items are available for delivery within the UK - see individual product pages (or <NuxtLink to="/uk-orders">click here</NuxtLink> for the sales form).
 			</p>
 
 			<div>
-				<div class="filter-section">
-					<label class="filter-option">
-						<input
-							v-model="selectedFilter"
-							value="all"
-							name="creation-filter"
-							type="radio"
-						>
-						<span>All</span>
-					</label>
-					<label class="filter-option">
-						<input
-							v-model="selectedFilter"
-							value="games"
-							name="creation-filter"
-							type="radio"
-						>
-						<span>Solo games</span>
-					</label>
-					<label class="filter-option">
-						<input
-							v-model="selectedFilter"
-							value="maps"
-							name="creation-filter"
-							type="radio"
-						>
-						<span>Maps etc</span>
-					</label>
-					<label class="filter-option">
-						<input
-							v-model="selectedFilter"
-							value="resources"
-							name="creation-filter"
-							type="radio"
-						>
-						<span>Other resources</span>
-					</label>
-				</div>
-
 				<div
 					v-if="filteredCreations.length === 0"
 					class="status-message"
@@ -151,16 +160,23 @@ section {
   max-width: 45rem;
 }
 
+.delivery-note {
+  border: 2px dashed white;
+  padding: 10px;
+  max-width: 32rem;
+}
+
 .filter-section {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 1.5rem;
   margin: 0 auto 2rem;
   padding: 1rem;
   background-color: var(--primary-color-darker);
   border-radius: 0.5rem;
   justify-content: center;
-  max-width: 32rem;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .filter-option {

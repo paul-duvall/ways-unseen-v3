@@ -246,39 +246,32 @@ section {
 }
 
 .title-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	position: relative;
+	text-align: center;
 	margin-bottom: 1.5rem;
 }
 
 @media (max-width: 768px) {
 	.title-header {
-		flex-direction: column-reverse;
-		align-items: flex-start;
-		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.back-button {
+		position: static;
 	}
 }
 
 h1 {
-	margin-top: 0;
-	margin-bottom: 0;
-	color: var(--primary-color-lightest);
+	margin: 0 0 1rem;
+	color: var(--secondary-color);
 	font-size: 1.5rem;
-	border-bottom: 3px solid var(--secondary-color);
-	padding-bottom: 0.5rem;
-	text-align: left;
-	display: inline-block;
-}
-
-@media (max-width: 768px) {
-	h1 {
-		display: block;
-		width: 100%;
-	}
+	text-align: center;
 }
 
 .back-button {
+	position: absolute;
+	right: 0;
+	top: 0;
 	display: inline-block;
 	background-color: transparent;
 	color: var(--primary-color-light);

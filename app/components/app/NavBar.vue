@@ -59,6 +59,14 @@ const handleCreationsFocusout = ((event) => {
                         to="/creations"
                         @click="hideBurgerMenu"
                         >
+                        Creations
+                        </NuxtLink>
+                    </li>
+                    <li class="burger-menu-item burger-menu-subitem">
+                        <NuxtLink
+                        to="/creations"
+                        @click="hideBurgerMenu"
+                        >
                         All creations
                         </NuxtLink>
                     </li>
